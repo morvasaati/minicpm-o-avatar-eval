@@ -17,3 +17,19 @@ One entry per decision: what, why, and what would change it. Newest at the botto
 
 ### D4 · Raw clips stay out of git
 - **Why:** They contain my face and voice. `clips/manifest.csv` is committed; raw media is stored privately and linked.
+
+### D5 · Baseline is OpenAI Realtime API
+- **Why:** MiniCPM-o is a unified duplex speech+vision model, so the fair comparison is another unified realtime service — not a cascaded ASR → LLM → TTS pipeline. OpenAI Realtime adds image input, matching the "sees the user" requirement.
+- **Revisit if:** reviewers ask for a cascaded-pipeline baseline, or if Gemini Live's continuous-video mode materially changes the vision comparison.
+
+### D6 · Target language is English only
+- **Why:** Scope control for a take-home. The model card lists English and Chinese as the real-time-speech languages; picking one lets us hit each requirement harder instead of thinly covering both.
+- **Revisit if:** the role is explicitly multilingual, or Chinese is required for the target deployment.
+
+### D7 · Local test hardware is Apple M3 Pro, 18 GB; int4 GGUF via llama.cpp-omni
+- **Why:** Only machine available. The int4 build is ~11 GB which fits in 18 GB unified RAM alongside the OS and demo stack, but it is tight — no headroom for bf16 or larger context windows locally.
+- **Consequence:** every latency and throughput number is labeled `projected`; the harness exposes a one-command rerun on a production GPU to convert projections to measurements.
+
+### D8 · Deployment target assumed cloud, self-hosted on a single GPU (L4/A10G class)
+- **Why:** Typical avatar deployments live behind a managed cloud endpoint; single-GPU keeps the cost model simple and matches R8's threshold.
+- **Revisit if:** the role calls for on-prem/edge, or multi-GPU is required to hit latency on prod.

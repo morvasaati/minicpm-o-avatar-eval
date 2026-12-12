@@ -1,0 +1,1 @@
+# minicpm-o-avatar-eval

@@ -1,3 +1,46 @@
+# =========================================================
+# Project-specific (minicpm-o-avatar-eval)
+# =========================================================
+
+# Model weights and checkpoints: never commit
+models/
+checkpoints/
+*.gguf
+*.safetensors
+*.pt
+*.pth
+*.bin
+*.onnx
+
+# Raw media: contains faces/voices. Commit clips/manifest.csv only.
+clips/raw/
+clips/**/*.mp4
+clips/**/*.mov
+clips/**/*.webm
+clips/**/*.wav
+clips/**/*.mp3
+clips/**/*.m4a
+
+# Raw harness logs and audio outputs: commit summaries, scores and charts only
+results/raw/
+results/**/*.wav
+
+# Demo recordings: link from demo/README.md instead
+demo/**/*.mp4
+demo/**/*.mov
+
+# Claude Code local (personal) settings
+.claude/settings.local.json
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# =========================================================
+# Standard Python template (github/gitignore)
+# =========================================================
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[codz]
@@ -61,6 +104,8 @@ cover/
 local_settings.py
 db.sqlite3
 db.sqlite3-journal
+db.sqlite3-wal
+db.sqlite3-shm
 
 # Flask stuff:
 instance/

@@ -33,3 +33,8 @@ One entry per decision: what, why, and what would change it. Newest at the botto
 ### D8 · Deployment target assumed cloud, self-hosted on a single GPU (L4/A10G class)
 - **Why:** Typical avatar deployments live behind a managed cloud endpoint; single-GPU keeps the cost model simple and matches R8's threshold.
 - **Revisit if:** the role calls for on-prem/edge, or multi-GPU is required to hit latency on prod.
+
+### D9 · Baseline comparison is spec-sheet only — no OpenAI API spend
+- **Why:** Running the clip set through OpenAI Realtime would cost roughly $20–40 at list price, which isn't justified for a take-home. Reading docs and published figures is free and still gives a defensible "how it stacks up" section.
+- **Scope:** Phase 1 reads OpenAI's docs and pricing. Phases 3–4 compare MiniCPM-o *measurements* against OpenAI's *published* latency and pricing, not against our own runs through their API.
+- **Revisit if:** interviewers explicitly ask for API-run comparisons, or free credits become available.

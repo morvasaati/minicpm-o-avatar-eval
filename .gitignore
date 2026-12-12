@@ -2,6 +2,9 @@
 # Project-specific (minicpm-o-avatar-eval)
 # =========================================================
 
+# Local cache of reference material (papers, model cards). Not deliverables.
+cache/
+
 # Model weights and checkpoints: never commit
 models/
 checkpoints/

@@ -1,0 +1,8 @@
+# Analysis, harness tooling and checks.
+# Model-specific dependencies (torch, transformers, llama.cpp-omni) are installed per environment; see setup/README.md.
+numpy
+pandas
+matplotlib
+python-dotenv
+pytest
+ruff

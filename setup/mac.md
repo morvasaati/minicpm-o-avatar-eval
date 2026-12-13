@@ -63,9 +63,26 @@ Expected final layout (matches `oneclick.sh`'s expectations):
 └── token2wav-gguf/{encoder,flow_matching,flow_extra,hifigan2,prompt_cache}.gguf
 ```
 
-## 3. Run the oneclick script in SIMPLEX mode
+## 3. Build the C++ inference server (one-time)
 
-`CPP_MODE=simplex` is critical — the default is duplex and will try to compile/run modes the M3 Pro can't sustain.
+The CMake target is **`llama-omni-server`** (not `llama-server`).
+
+```bash
+cd ~/dev/llama.cpp-omni
+cmake -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build --target llama-omni-server -j
+ls -lh build/bin/llama-omni-server   # expect a small (~1 MB) executable
+```
+
+Metal acceleration is on by default on macOS; no flag needed.
+
+## 4. Run the oneclick script in SIMPLEX mode
+
+Three env-var overrides matter here:
+
+- `CPP_MODE=simplex` — the default is `duplex`, which the M3 Pro can't sustain. Must override.
+- `VISION_BACKEND=metal` — the default on Darwin is `coreml`, which requires an extra `coreml_minicpmo45_vit_all_f16.mlmodelc` file we didn't download. Metal (GPU) works with the F16 GGUF we already have.
+- `LLAMACPP_ROOT` and `MODEL_DIR` — point to where we actually put things.
 
 ```bash
 cd ~/dev/MiniCPM-V-CookBook/demo/web_demo/WebRTC_Demo
@@ -73,11 +90,12 @@ cd ~/dev/MiniCPM-V-CookBook/demo/web_demo/WebRTC_Demo
 PYTHON_CMD=$(which python3) \
 CPP_MODE=simplex \
 VISION_BACKEND=metal \
+LLAMACPP_ROOT=~/dev/llama.cpp-omni \
 MODEL_DIR=~/dev/minicpm-o-gguf \
 bash oneclick.sh start
 ```
 
-First run does ~10 min of extra work: clones `tc-mb/llama.cpp-omni`, builds `llama-server` with Metal (`cmake --build build -j`), installs livekit-server, starts four services (LiveKit, backend, inference, frontend). Subsequent runs reuse everything.
+First run installs livekit-server + sets up pnpm deps (~3–5 min). Subsequent runs skip these.
 
 When it says ready, open **https://localhost:8088** in Safari or Chrome and grant webcam+mic permission.
 

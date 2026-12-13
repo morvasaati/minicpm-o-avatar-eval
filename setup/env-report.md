@@ -33,13 +33,17 @@ Fill in as each path is run. Every number in later phases must trace to a row he
 **Date run:** TBD
 **Commit:** TBD (record `git rev-parse HEAD` on the phase branch)
 
-### Build phase
-| Metric | Value |
-|---|---|
-| Time: clone llama.cpp-omni | TBD s |
-| Time: `cmake --build build -j` for `llama-server` | TBD s |
-| Time: `huggingface-cli download` for GGUF set | TBD s |
-| Final GGUF directory size | TBD GB |
+### Build phase (measured 2026-12-12 on M3 Pro 18 GB)
+| Metric | Value | Notes |
+|---|---|---|
+| Time: clone llama.cpp-omni (shallow) | ~30 s | depth=1 |
+| Time: `cmake -B build` configure | ~8 s | Metal backend detected |
+| Time: `cmake --build build --target llama-omni-server -j` | ~5 min | wall-clock approx |
+| Time: `snapshot_download` for GGUF set (filtered) | **47.7 s** | from HF cache, allow_patterns-filtered |
+| Final GGUF directory size | **8.3 GB** | Q4_K_M + vision/audio/tts F16 + token2wav |
+| Build artifact | `build/bin/llama-omni-server` (1.0 MB) | Metal-accelerated |
+
+**Gotcha logged:** the first build attempt used the wrong target name (`llama-server`) and failed instantly — the correct name is `llama-omni-server`. The first download pulled all 27 files (~40 GB) because no `allow_patterns` filter was set; killed and restarted with a filter. Both fixes are in `mac.md`.
 
 ### Boot phase (simplex)
 | Metric | Value |

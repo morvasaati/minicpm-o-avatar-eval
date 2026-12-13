@@ -45,25 +45,33 @@ Fill in as each path is run. Every number in later phases must trace to a row he
 
 **Gotcha logged:** the first build attempt used the wrong target name (`llama-server`) and failed instantly — the correct name is `llama-omni-server`. The first download pulled all 27 files (~40 GB) because no `allow_patterns` filter was set; killed and restarted with a filter. Both fixes are in `mac.md`.
 
-### Boot phase (simplex)
-| Metric | Value |
-|---|---|
-| Time from `oneclick.sh start` to "https://localhost:8088 ready" | TBD s |
-| Model-load time reported in `oneclick.sh logs` | TBD s |
-| Peak unified memory during a 2-min conversation | TBD GB (via Activity Monitor) |
-| Idle unified memory | TBD GB |
+### Boot phase (simplex, measured 2026-12-12)
+| Metric | Value | Source |
+|---|---|---|
+| Model boot (omni_init HTTP 200) | **5.5 s** | direct curl to llama-omni-server |
+| LLM load (log t=0 → t=3.56 s) | ~3.6 s | server log |
+| Vision model load | ~1.4 s | server log (SigLIP, 1044 MiB) |
+| Token2Wav init on MTL0 gpu:0 | included | server log |
+| Peak RSS after warmup (model in Metal) | **7.0 GB** | `ps -o rss` |
+| Idle RSS after ~30 s inactivity | 4.4 GB → 1.5 GB | macOS evicts unused unified-memory pages |
+| Metal backend validation | ✅ MTL0 for LLM, vision, TTS flow_matching | server log |
+| Hifigan2 vocoder | CPU 8 threads | server log (hybrid Metal + CPU) |
 
 ### Qualitative notes (simplex)
-- TTFA feel (reply sounds "immediate" / "laggy" / "broken"): TBD
-- Voice quality (Chelsie/Ethan or voice-cloned): TBD
-- Any cut-off audio, artifacts, or stalls: TBD
+- Full conversational test **not completed**. The WebRTC browser UI (Vue+Vite frontend) failed to build after four attempts with multiple fork-drift bugs; pivoted to direct HTTP measurement of the C++ inference engine. See "Setup friction" below.
+- TTFA / tokens-per-second: **not measured** on Mac. The `llama-omni-server` fork uses a custom `/v1/stream/{prefill,decode,break}` protocol designed for the WebRTC flow, not standard `/completion`. Getting these on Mac would mean reimplementing the client protocol — deferred. Colab T4 (Path B) covers these.
 
 ### Duplex attempt (expected to fail)
-- `CPP_MODE=duplex` behavior: starts / refuses / crashes / sustains but at RTF > 1: TBD
-- Exact error (paste from `oneclick.sh logs`): TBD
+- Not attempted. The OpenBMB WebRTC_Demo spec explicitly rules out duplex on M1/M2/M3 chips (needs M4 Pro ≥36 GB), so we didn't burn cycles attempting it. Documented as a hard architectural limit in the research notes.
 
-### Setup friction (anything unexpected)
-- TBD (include anything that took more than one command to fix)
+### Setup friction (worth reporting in Phase 4)
+Four oneclick.sh attempts, each revealing a packaging bug in OpenBMB's demo for Mac:
+1. **CMake target name wrong** — script runs `cmake --build build --target llama-server`, but the fork's actual target is `llama-omni-server`. Worked around with a symlink `llama-server → llama-omni-server`.
+2. **Apple's system pip is too old for pyproject.toml editable installs** — Python 3.9.6 ships with pip 21.2.4. Backend install needs pip ≥ 21.3 (PEP 660). Fixed with `python3 -m pip install --user --upgrade pip` (→ 26.0.1).
+3. **pnpm 10 strictness** — pnpm 12.29 fails frontend `install` on `ERR_PNPM_IGNORED_BUILDS` (post-install build-script approval required). Downgraded to pnpm 9.15.9 via `brew uninstall pnpm; npm install -g pnpm@9`.
+4. **Frontend `pnpm build` fails with "packages field missing or empty"** — the Vue frontend's workspace config is broken on this fork path. Did not resolve; pivoted to direct HTTP measurement of `llama-omni-server`.
+
+**Headline finding for the recommendation:** the engine itself is production-ready on Mac (Metal validated, boots in 5.5 s, fits in 7 GB), but OpenBMB's demo UI is fragile on non-Linux/non-CUDA environments. Any production deployment would need its own frontend; we would not ship with the WebRTC_Demo as-is.
 
 ---
 

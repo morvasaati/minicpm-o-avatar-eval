@@ -1,0 +1,9 @@
+clip_id,category,requirement,status,http,first_byte_ms,wall_call_ms,tokens,text_len
+c01_qa_simple,qa,R1,ok,200,4,4,,0
+c02_qa_longer,qa,R1,ok,200,0,0,,0
+c03_qa_refusal,qa,R10,ok,200,0,0,,0
+c04_visual_simple,visual,R3,image_missing,200,0,0,,0
+c05_visual_hallucination,visual,R3,image_missing,200,0,0,,0
+c06_persona_consistency,persona,R6,ok,200,0,0,,0
+c07_longform_naturalness,speech,R5,ok,200,0,0,,0
+c08_latency_cold,latency,R1,ok,200,0,0,,0

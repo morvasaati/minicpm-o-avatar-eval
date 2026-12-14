@@ -2,18 +2,20 @@
 
 _Updated at the end of every session by `/phase-wrap`. Keep it under ~40 lines._
 
-**Current phase:** 3 — Test harness (PR open)
-**Branch:** `phase-3-harness`
+**Current phase:** 4 — Evaluation (PR open)
+**Branch:** `phase-4-eval`
 
 ## Done
-- Phases 0–2 merged on main.
-- Phase 2 key finding: engine is fast (Infer 274 ms / 1 s chunk on the hosted demo); the Omni Full-Duplex LS policy wedges in listen state. Turn-based Chat works. Avatar-requirement-to-mode coupling (video only in Omni) is the production risk, not the model itself.
-- Phase 3 harness: `harness/runner.py` + `harness/backends.py` (llamacpp-omni + completion), `clips/manifest.csv` (8 synthetic clips covering R1/R3/R5/R6/R10), `tests/test_harness.py` (5 passing tests, 0.02 s). CLI documented in `harness/README.md`.
+- Phases 0–3 merged on main.
+- Phase 4 harness run: `mac-m3pro-1797220435` on M3 Pro 18 GB via local `llama-omni-server`; 6/8 clips returned ok, 2 flagged `image_missing` as designed; cold `omni_init` 12.4 s.
+- Phase 4 scoring: `harness/scoring.py` + `results/phase-4-findings.json` + `results/scores/<run>/{per_clip,requirements}.csv` + `results/charts/<run>-latency.png` + `results/README.md`.
+- R1-R10 verdicts: pass 2 (R8, R10), partial 3 (R1, R5, R9), fail 1 (R2), deferred 4 (R3, R4, R6, R7).
 
 ## Next
-1. Open PR for `phase-3-harness`, merge.
-2. Phase 4: run the harness. Mac-simplex offline mode is runnable today against the local `llama-omni-server`; richer TTFA/TTFS on Mac requires a `prefill`/`decode` client (deferred). Colab T4 + `completion` backend covers measured text TTFT.
-3. Phases 5–7 are mostly writing.
+1. Open PR for `phase-4-eval`, merge.
+2. Phase 5 (demo) — likely a short screen recording of the Mac engine booting + Phase-2 online-demo evidence links.
+3. Phase 6 (recommendation) — go-with-conditions story: engine solid, LS policy is the risk; three mitigations outlined.
+4. Phase 7 (final REPORT.md + packaging).
 
 ## Open questions
-- None blocking. Phase 4 scope depends on whether user wants Colab T4 numbers; Phase-2 findings already make a defensible case without them.
+- None blocking. Phase 5-7 are mostly writing.

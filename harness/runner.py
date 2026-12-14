@@ -169,6 +169,14 @@ def main(argv: Optional[list[str]] = None) -> int:
     ap.add_argument("--timeout", type=float, default=180.0)
     ap.add_argument("--language", default="en")
     ap.add_argument("--vision-backend", default="metal")
+    ap.add_argument(
+        "--repeat", type=int, default=1,
+        help="run each clip N times. Only the clip_ids matching --repeat-filter get repeated.",
+    )
+    ap.add_argument(
+        "--repeat-filter", default="",
+        help="comma-separated clip_ids or categories to repeat; empty means every clip.",
+    )
     args = ap.parse_args(argv)
 
     rows = load_manifest(args.manifest)
@@ -208,21 +216,37 @@ def main(argv: Optional[list[str]] = None) -> int:
 
     print(f"[runner] run={args.run_id} mode={args.mode} backend={backend.name} init={init_s*1000:.0f}ms clips={len(rows)}")
 
+    # --repeat support: for each clip that matches the filter, run it N times and
+    # save as <clip_id>.json (first run) and <clip_id>__rep<i>.json (i=1..N-1).
+    repeat_targets = {t.strip() for t in args.repeat_filter.split(",") if t.strip()}
+
+    def should_repeat(clip) -> bool:
+        if args.repeat <= 1:
+            return False
+        if not repeat_targets:
+            return True
+        return clip.clip_id in repeat_targets or clip.category in repeat_targets
+
     ok_count = 0
     for clip in rows:
-        print(f"[runner]   {clip.clip_id} ({clip.category})...", end="", flush=True)
-        try:
-            out = run_clip(backend, clip, args.mode, args.max_tokens, args.timeout)
-        except Exception as e:  # noqa: BLE001 - we want to continue the batch on any clip-level error
-            out = {"clip": asdict(clip), "mode": args.mode, "error": f"{type(e).__name__}: {e}"}
-            print(f" ERROR: {e}")
-        else:
-            br = out["backend_result"]
-            ok_count += 1 if br["status"] == "ok" else 0
-            print(f" {br['status']} ({br['wall_call_s']*1000:.0f}ms)")
-        (out_dir / f"{clip.clip_id}.json").write_text(json.dumps(out, indent=2))
+        n_runs = args.repeat if should_repeat(clip) else 1
+        for i in range(n_runs):
+            label = clip.clip_id if i == 0 else f"{clip.clip_id}__rep{i}"
+            print(f"[runner]   {label} ({clip.category})...", end="", flush=True)
+            try:
+                out = run_clip(backend, clip, args.mode, args.max_tokens, args.timeout)
+            except Exception as e:  # noqa: BLE001 - we want to continue the batch on any clip-level error
+                out = {"clip": asdict(clip), "mode": args.mode, "error": f"{type(e).__name__}: {e}"}
+                print(f" ERROR: {e}")
+            else:
+                br = out["backend_result"]
+                ok_count += 1 if br["status"] == "ok" else 0
+                print(f" {br['status']} ({br['wall_call_s']*1000:.0f}ms)")
+            # record the iteration index so scoring can group repeats
+            out["clip"]["iteration"] = i
+            (out_dir / f"{label}.json").write_text(json.dumps(out, indent=2))
 
-    print(f"[runner] done. ok={ok_count}/{len(rows)}. results in {out_dir}")
+    print(f"[runner] done. ok={ok_count}. results in {out_dir}")
     backend.close()
     return 0
 

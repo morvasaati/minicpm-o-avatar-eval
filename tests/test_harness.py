@@ -14,11 +14,14 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 
 def test_manifest_parses_all_rows():
     rows = load_manifest(REPO_ROOT / "clips" / "manifest.csv")
-    assert len(rows) == 8, f"expected 8 clips, got {len(rows)}"
+    assert len(rows) >= 8, f"expected at least 8 clips, got {len(rows)}"
     ids = [r.clip_id for r in rows]
     assert len(set(ids)) == len(ids), f"duplicate clip ids: {ids}"
     # Every clip must declare a requirement for Phase-4 rollup.
     assert all(r.requirement for r in rows), "missing requirement column in some row"
+    # Expected coverage across categories after the deeper-metrics expansion.
+    cats = {r.category for r in rows}
+    assert {"qa", "visual", "persona", "safety"}.issubset(cats), f"missing category coverage: {cats}"
 
 
 def test_make_backend_known_names():

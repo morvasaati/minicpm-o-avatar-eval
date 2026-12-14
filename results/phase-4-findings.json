@@ -1,5 +1,6 @@
 {
-  "R1": "measured text TTFT (prompt eval) 135 ms on M3 Pro Metal Q4_K_M; steady decode 26.5 tok/s across 4 text clips; cold model load 12.5s first boot then ~700ms warm; subprocess spawn ~500ms adds to per-clip wall time but goes away in server-mode",
+  "R1": "measured text TTFT (prompt eval) ~140 ms on M3 Pro Metal Q4_K_M; steady decode 26.5 tok/s; cold model load 12.5s first boot then ~700ms warm; subprocess spawn ~500ms adds to per-clip wall time but goes away in server-mode",
+  "R1_ttfa": {"ttfa_ms": [2166, 2557], "note": "single-shot audio-in → first-audio-out probes against live llama-omni-server; server crashes on in-session TTS re-init so only cold-boot probes measurable. ~2.2-2.6 s end-to-end on M3 Pro Metal — see results/raw/ttfa/mac-m3pro.json."},
   "R2": "Omni Full-Duplex wedged in listen state on hosted demo (Phase 2 Path C, 124.7 s, TTFS never fired); Turn-based Chat worked but is audio-only — no video path for 'avatar that sees you'",
   "R3": "4/4 PASS: object.jpg → 'pair of eyeglasses with transparent frames'; empty.jpg → 'no distinct objects' (no hallucination); count.jpg → 'three bottles' + '3'; text.jpg OCR → 'Hello'",
   "R5": "Turn-based Chat control test: 'ok' fluency and consistency. TTS not exercised in measured text clips.",

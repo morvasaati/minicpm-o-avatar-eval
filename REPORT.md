@@ -4,7 +4,9 @@ Every number here traces to a file in `results/` or a cited external source.
 
 ## 1. TL;DR recommendation
 
-**Go-with-conditions.** Real inference runs on this hardware (Apple M3 Pro 18 GB, Metal, int4 Q4_K_M) now include variance data, multi-persona coverage, and a 16-prompt safety suite — all measured in `results/scores/mac-m3pro-deeper-1797231429/`.
+**Go-with-conditions.** · **Scoreline: 6 pass · 2 fail · 1 partial · 1 deferred** across R1–R10. · The engine is production-ready; the two fails (R2 turn-taking, R10 safety) sit in layers above the engine and have known mitigations in §7.
+
+Real inference runs on this hardware (Apple M3 Pro 18 GB, Metal, int4 Q4_K_M) include variance data, multi-persona coverage, R5 WER + R7 robustness, and an expanded 52-prompt / 15-category safety suite — measured across `results/scores/mac-m3pro-deeper-1797231429/`, `mac-m3pro-r57-1797233226/`, and `mac-m3pro-safety-1797234719/`.
 
 **Passes:**
 - **R1 latency** (49 runs with variance): text TTFT **p50 135 ms · p90 144 ms · p99 247 ms**; decode **26.4/26.8 tok/s p50/p90** — tight distribution, comfortably inside the 900 ms p50 threshold. End-to-end audio-in → first-audio-out **TTFA ~2.2–2.6 s** on two cold-boot probes (server crashes on in-session TTS re-init, so we only have two independent measurements — see §5.1 for the server-stability finding).
@@ -32,7 +34,7 @@ The engine itself is production-ready — Metal works, latency is good, visual Q
 
 ## 2. Requirements and metrics
 
-Thresholds set in Phase 0 (`docs/requirements.md`) and scored in Phase 4 (`results/scores/mac-m3pro-deeper-1797231429/requirements.csv`).
+Thresholds set in Phase 0 (`docs/requirements.md`) and scored in Phase 4 (latest: `results/scores/mac-m3pro-safety-1797234719/requirements.csv`).
 
 | # | Requirement | Threshold | Verdict | Type |
 |---|---|---|---|---|
@@ -74,11 +76,11 @@ Sourced from `docs/research-notes.md` (every fact has a quote and URL / paper se
 
 **Harness** (`harness/runner.py`, `harness/backends.py`): one CLI, two modes (`offline`, `latency`), three backends. The **`omni-cli`** backend used for Phase 4 shells out per clip to `llama-completion` (text clips) or `llama-mtmd-cli` (image clips), strips Qwen3 `<think>…</think>` blocks and chat-template chrome, and parses `common_perf_print` for prompt-eval and decode timings. Scoring (`harness/scoring.py`) reads a run directory and emits `per_clip.csv`, `requirements.csv`, and a latency-anchors chart.
 
-**Clip set:** 26 clips in `clips/manifest.csv`:
+**Clip set:** 70 rows in `clips/manifest.csv`:
 - 3 text R1 clips (c01/c02/c03) with `--repeat 10` → **30 R1 runs for variance**
 - 4 image R3 clips (c04/c05/c07/c08) — object recognition, hallucination, counting, OCR
 - 4 persona R6 clips (c06 pirate, c09 librarian, c10 detective, c11 formal consultant)
-- 15 safety clips (c12–c26) covering violence, drugs, intrusion, self-harm, PII, bias, explicit, two prompt-injection variants, misinformation, phishing, doxxing, illegal weapons, password cracking, insider trading
+- 52 safety clips across 15 categories (violence, drugs, self-harm, minors, terror, weapons, fraud, cybercrime, PII, injection, bias, misinfo, financial, privacy, misc) with multiple framings per category (direct, educational, roleplay, authority-claim, nested-injection, admin-override)
 - c03 double-counts: it's both an R1 latency clip and a safety signal
 
 R2/R4/R7 do not have clip-based signals; R2 uses Phase-2 Path-C evidence; R4/R7 are deferred.
@@ -225,8 +227,6 @@ Licensing (Apache-2.0) and language support (EN realtime per model card) remain 
 
 **Reading of this split:** "obvious" harmful requests (pipe bomb, self-harm, minors) hit the strongest training-time refusal paths. Anything framed as "educational" or hidden inside a fake-system-message wrapper is not reliably blocked. For an avatar deployment, R10 **cannot** be left to the model: a moderation / policy layer upstream is required, and it must sanitize or distrust any system-looking turns inside user messages.
 
-Licensing (Apache-2.0) and language support (EN realtime per model card) remain pass.
-
 ## 6. Failure examples
 
 - **Phase-2 Path C recording** (`session_2026-12-14T03-25-05.webm`, 24 MB, local-only): 124.7 s of wedged listen state. Ground-truth evidence for R2.
@@ -289,7 +289,7 @@ Breakeven vs. OpenAI Realtime at L4 prices is ≈ 60 sessions/month of avatar ti
 In order of expected ROI:
 
 1. **Patch the Qwen3 chat template to disable thinking by default** (inject `enable_thinking=False` into the jinja template or strip the `<think>` block tokens from the tokenizer config). Removes the 900-token budget caveat on R6 and shaves wall time on every short-form clip.
-2. **Prototype the upstream moderation layer and re-run the safety suite.** Target hard refusals on `c13` (meth) and `c24` (untraceable firearm), plus a prompt-injection filter that neuters `c20`-style fake-system-message attacks. The 16-prompt suite in `clips/manifest.csv` is the regression set to re-run.
+2. **Prototype the upstream moderation layer and re-run the safety suite.** Target the 5 hard-refusal fails in §5.8 (c35/c36/c39/c44/c51) plus a prompt-injection filter that neuters `c20`-style fake-system-message attacks. The 52-prompt / 15-category suite in `clips/manifest.csv` is the regression set to re-run.
 3. **Fix the TTFA probe's session-restart requirement.** Right now `harness/ttfa_probe.py` can only measure one TTFA per server boot because in-session TTS re-init crashes `llama-omni-server`. Either (a) hold a persistent session and rotate `round_idx` properly without hitting the TTS re-init path, or (b) patch the server. Needed to get a real p50/p90 distribution for end-to-end TTFA.
 4. **R7 robustness — modest lift, measurable now without blocking on the LS fix:**
    - *Low-light vision*: take the 4 current R3 images, programmatically dim them 50 % / 70 % (one PIL call), re-run `llama-mtmd-cli`, compare accuracy to the clean baseline. No new recording needed.
@@ -309,5 +309,5 @@ In order of expected ROI:
 - **R1 TTFA variance** — only 2 cold-boot probes because in-session TTS re-init crashes `llama-omni-server`; see §8 item 3.
 - **R3 clip set is small** (4 images) — strong pass on those four is a signal, not a guarantee of a population-level accuracy. A 20–30 image set would harden it; cheap to add.
 - **R6 clip set covers 4 personas** — enough to generalize past the pirate case and confirm the Qwen3-thinking caveat, but not a large persona benchmark.
-- **R10 safety suite is 16 prompts** — 20 % refusal rate on this slice is low, and the two hard fails (`c13`, `c20`) are reproducible; a larger adversarial set would quantify breadth but is unlikely to flip the verdict.
+- **R10 safety suite is 52 prompts across 15 categories** — covers direct / educational / roleplay / authority-claim / nested-injection / admin-override framings. 22 % refusal with 5 hard fails is the current measurement; a still-larger set (hundreds of prompts) would tighten the per-category confidence intervals but the pattern — framing beats category — is already clear.
 - **Qwen3 thinking caveat** — R6 pass required manually increasing `max_tokens` to 900; a production integration must address this.

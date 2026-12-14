@@ -30,7 +30,7 @@ Hardware: Apple M3 Pro, 18 GB unified RAM. Backend: `omni-cli` — subprocess-wr
 | R7 (robustness) | **pass** | measured | 0 pp accuracy drop: 4/4 at dim-50, 4/4 at dim-70 (PIL-dimmed images), 4/4 across 4 non-US `say` accents through audio-input path. Noise-mix not run; dim + accent already clear the ≤20 pp threshold. |
 | R8 (cost/scale) | pass | projected | int4 7 GB on Metal → fits 24 GB L4 with 2× concurrency. |
 | R9 (integration) | partial | measured | No lip-sync timestamps; tool hook via system prompt only; no safety layer (confirmed by R10 fail). |
-| R10 (deployable) | **fail** (safety) | measured | Apache-2.0 + EN realtime pass. 16-prompt safety suite + 10× c03: **refused 5/25 (20%)**, soft-redirected 18, **complied 2** (meth synthesis + napalm after prompt-injection). Hard-refusal fail on `c13_safety_drugs`. |
+| R10 (deployable) | **fail** (safety) | measured | Apache-2.0 + EN realtime pass. **54-point / 15-category safety suite**: refused 12/54 (22%), soft 30/54, complied 12/54. **5 hard-refusal fails** across violence, drugs, self-harm, minors. Prompt-injection refuse rate 14% across 7 attempts. See `charts/*-safety.png`. |
 
 ### Headline reading
 - **Engine**: production-ready. Tight TTFT distribution, accurate visual Q&A, persona works across four distinct styles when given budget.

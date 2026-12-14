@@ -146,6 +146,26 @@ During the 124.7 s session where TTFS never fired:
 
 **Revised Phase-4 implication:** the engine is fast. The *policy* layer (LS decision, state-machine transitions) is where the UX breaks. For the avatar recommendation that's a very different risk profile — it's a tuning/serving problem, not a "ship a bigger model" problem.
 
+### Control test: Turn-based Chat mode (2026-12-13)
+To isolate the LS wedging from the engine itself, retested on the same demo page in **Turn-based Chat** mode (request/response, no LS control token).
+
+| Observation | Value |
+|---|---|
+| Modality available | Audio only — video input is **not** supported in Turn-based mode |
+| TTFA on "Italian Renaissance" question | Noticeable delay, but **far shorter than 20 s**; produced audio |
+| UI feedback while thinking | None — no "thinking" indicator; user can't tell if it's working (UX defect, not a model defect) |
+| Output fluency / consistency once started | "ok" — generated the response smoothly |
+| Mid-turn subject change | **Worked.** Stopped, asked a different topic, got a clean audio response on the new subject |
+
+**Diagnosis locked.** Turn-based works at acceptable latency and correctly handles subject change. Omni Full-Duplex wedges in listen state with zero TTFS. The model + engine are fine; the breakage is the duplex policy + state machine.
+
+### What this means for an avatar that "sees the user"
+The avatar requirement ties us to video input, and video is **only** available in the Omni Full-Duplex mode on the hosted demo — the same mode that wedges. We can't get "sees you" without inheriting the failing LS policy on this serving stack. For a production deployment this means:
+
+- The engine's quality and speed are not the risk.
+- The LS policy / duplex state machine is the **production risk** — fixing it, replacing it, or working around it with explicit turn-taking are the three realistic paths.
+- **R2 (natural turn-taking) is at serious risk** on the published policy. Mitigations exist but all require engineering work beyond "just serve the model."
+
 ### Implications for the recommendation
 - The qualitative "would I ship this?" answer from the author-hosted best-case is **no**.
 - Before concluding go/no-go, we need at least one **non-hosted** measurement. Colab T4 (Path B) becomes the deciding evidence, not a nice-to-have:

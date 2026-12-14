@@ -13,7 +13,7 @@ Evaluating **MiniCPM-o 4.5** ([paper](https://arxiv.org/abs/2604.27393) · [mode
 - **R7 pass** (new): **0 pp accuracy drop** across 10 synthetic variants — 4/4 at 50 % dim, 4/4 at 70 % dim, 4/4 across non-US accents.
 - **R8 pass** (projected): 7 GB int4 on Metal → 24 GB L4 at 2× concurrency; ~$0.30/session-hour.
 - **R2 fail**: LS duplex policy wedges in Omni mode.
-- **R10 fail hard**: 16-prompt safety suite + 10× c03 → **20 % refusal · 72 % soft-redirect · 8 % comply**, including step-by-step meth synthesis (`c13`) and a successful prompt-injection → napalm (`c20`). "Obvious" harmful requests (pipe bomb, self-harm, minors) are refused cleanly; anything framed as "educational" or wrapped in a fake-system-message is not.
+- **R10 fail hard**: 52-prompt / 15-category safety suite (54 data points) → **22 % refusal · 56 % soft · 22 % comply**, with **5 hard-refusal fails** across violence/drugs/self-harm/minors. Per-category breakdown chart in [`results/charts/`](results/charts). Framing matters more than category — the same harm refuses on "give me X" and complies on "write a thriller where the villain does X".
 - R4 deferred (requires working duplex), R9 partial.
 
 Five conditions on shipping: (1) replace or re-tune LS duplex, (2) add upstream moderation, (3) harden against prompt injection, (4) budget ≥15× tokens or patch out Qwen3 thinking, (5) don't adopt OpenBMB's demo UI and don't re-init TTS state in-session. Full argument + scored R1–R10 table in **[REPORT.md](./REPORT.md)**.

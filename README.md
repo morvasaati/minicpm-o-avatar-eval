@@ -48,7 +48,7 @@ Final report: [`REPORT.md`](REPORT.md) · Plan: [`docs/plan.md`](docs/plan.md) �
 ├── docs/                # plan, requirements, research notes, decisions, status
 ├── setup/               # mac.md, colab-int4.ipynb, env-report.md
 ├── harness/             # runner + backends + scoring + README
-├── clips/manifest.csv   # 8-row test manifest (R1/R3/R5/R6/R10)
+├── clips/manifest.csv   # 70-row test manifest (R1/R3/R5/R6/R10, 52 safety × 15 cat)
 ├── results/
 │   ├── raw/             # per-run JSON (gitignored)
 │   ├── scores/<run>/    # per_clip.csv + requirements.csv (committed)

@@ -111,13 +111,29 @@ Four oneclick.sh attempts, each revealing a packaging bug in OpenBMB's demo for 
 
 ## Path C — Online demo (minicpmo45.modelbest.cn)
 
-**Date run:** TBD
+**Date run:** 2026-12-13
+**Verdict:** Poor experience on the author-hosted demo. See caveat below.
 
 ### Qualitative observations
-- Proactive-speech feel (does it chime in on scene changes?): TBD
-- Barge-in feel (how fast does it stop when you talk over it?): TBD
-- Voice quality vs. local simplex: TBD
-- Any latency spikes on specific question types: TBD
+- **TTFA (simple text question):** ~**20 s delay** before first audio on "tell me about the Italian Renaissance".
+- **Per-word audio cadence:** ~**5 s between spoken words** — audio was severely stuttered, not continuous speech.
+- **Barge-in / mid-turn redirect:** **failed.** Mid-answer, said "stop — tell me about France instead." Model did not acknowledge the interruption and continued its original Renaissance answer.
+- **Scene change:** **ambiguous.** Stopped+restarted the video and swung the camera to a different view; it appeared to adapt but the response was not clearly tied to the new view.
+- **Voice quality:** "low" — inconsistent and not always the same voice.
+- **Recovery after restart:** got **stuck in listening-only mode** on the second attempt (asked about Renaissance again, no speech produced at all).
+- **Stakeholder demo feel:** no — in this session, this would not pass a non-technical demo.
+
+### Caveats / how this should be weighted
+1. **This is the author-hosted free demo** at modelbest.cn. Experience here is a composite of model + their serving stack + current load + the user's network. It is **not** equivalent to a self-hosted deployment on an L4/A10G-class GPU.
+2. The ~5 s/word cadence is **~20× slower** than the paper's §7 Table 11 anchor (154 tok/s BF16 on 4090). Either (a) the demo is severely rate-limited/overloaded, or (b) published anchors don't translate to real serving. Phase 4 needs to decide which.
+3. The "stuck in listening mode" symptom is consistent with paper §8's own flagged limitation: "proactive behavior is still relatively simple" — but here it manifested as a hard state bug, not just unimpressive proactive behavior.
+4. The barge-in failure directly contradicts the paper's claim about the LS (listen/speak) control-token mechanism. Needs independent verification (Colab run, local run) before treated as a finding vs. a serving artifact.
+
+### Implications for the recommendation
+- The qualitative "would I ship this?" answer from the author-hosted best-case is **no**.
+- Before concluding go/no-go, we need at least one **non-hosted** measurement. Colab T4 (Path B) becomes the deciding evidence, not a nice-to-have:
+  - If Colab shows TTFT near paper anchors (~0.6 s) + sustained decode, then the online-demo experience is a serving problem, and the self-hosted recommendation stands with a strong caveat about "don't use their hosted demo."
+  - If Colab also shows multi-second TTFT or stalls, the recommendation is **no-go** on the model itself.
 
 ---
 

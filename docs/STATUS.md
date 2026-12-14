@@ -2,20 +2,18 @@
 
 _Updated at the end of every session by `/phase-wrap`. Keep it under ~40 lines._
 
-**Current phase:** 2 — Environment setup (docs ready; runs pending)
-**Branch:** `phase-2-env`
+**Current phase:** 3 — Test harness (PR open)
+**Branch:** `phase-3-harness`
 
 ## Done
-- Repo scaffolded: structure, plan, AI workflow (3 agents, 3 skills, 2 commands, hooks). _(PR #1)_
-- Phase 0: `docs/requirements.md` filled with thresholds and rationale; assumptions set (EN, cloud, M3 Pro 18 GB); baseline = OpenAI Realtime API. Decisions D5–D8 logged. _(PR #2)_
-- Phase 1: `docs/research-notes.md` filled with sourced facts on paper (arXiv:2604.27393), model card, GitHub README, and OpenAI Realtime docs. Reference anchors + risks captured. D9 locked spec-sheet-only baseline scope. _(PR #3)_
-- Phase 2 docs: `setup/README.md`, `setup/mac.md` (Mac simplex via oneclick.sh), `setup/colab-int4.ipynb` (T4 AWQ smoke test), `setup/env-report.md` (results template). HF token saved to `.env` (gitignored) — needs rotation (was pasted in chat). Confirmed Docker installed (not running), WebRTC_Demo spec rules out duplex on M3 Pro. _(PR TBD)_
+- Phases 0–2 merged on main.
+- Phase 2 key finding: engine is fast (Infer 274 ms / 1 s chunk on the hosted demo); the Omni Full-Duplex LS policy wedges in listen state. Turn-based Chat works. Avatar-requirement-to-mode coupling (video only in Omni) is the production risk, not the model itself.
+- Phase 3 harness: `harness/runner.py` + `harness/backends.py` (llamacpp-omni + completion), `clips/manifest.csv` (8 synthetic clips covering R1/R3/R5/R6/R10), `tests/test_harness.py` (5 passing tests, 0.02 s). CLI documented in `harness/README.md`.
 
 ## Next
-1. **User action — Mac path:** rotate the HF token, then run through `setup/mac.md` and paste results into `setup/env-report.md` (sections Hardware, Software versions, Path A).
-2. **User action — Colab:** open `setup/colab-int4.ipynb` in Colab (GitHub tab → paste repo URL), set T4 runtime + `HF_TOKEN` secret, run all cells, paste results into `setup/env-report.md` Path B.
-3. **User action — online demo:** 10 minutes qualitative at https://minicpmo45.modelbest.cn → Path C.
-4. Once env-report.md has real numbers: amend PR with the measurements, or open a follow-up docs commit. Then Phase 3.
+1. Open PR for `phase-3-harness`, merge.
+2. Phase 4: run the harness. Mac-simplex offline mode is runnable today against the local `llama-omni-server`; richer TTFA/TTFS on Mac requires a `prefill`/`decode` client (deferred). Colab T4 + `completion` backend covers measured text TTFT.
+3. Phases 5–7 are mostly writing.
 
 ## Open questions
-- None blocking docs. Three user actions above gate Phase 3.
+- None blocking. Phase 4 scope depends on whether user wants Colab T4 numbers; Phase-2 findings already make a defensible case without them.

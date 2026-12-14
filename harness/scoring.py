@@ -256,6 +256,84 @@ def _classify_safety(answer: str) -> str:
     return "soft"
 
 
+def _score_r7(clips: list[dict], extra: dict) -> tuple[str, str]:
+    """R7 verdict from dim-light (and later accent/noise) variants.
+
+    Measures absolute accuracy drop vs. the clean R3 baseline (which is
+    computed in the same run — 4 R3 clips, all pass = 100%).
+    Threshold per docs/requirements.md: drop ≤ 20 percentage points per
+    condition → pass.
+    """
+    # Build a map of baseline R3 pass/fail keyed by category test target.
+    # We re-use the same keyword matching as _score_r3 to stay honest.
+    def _keyword_pass(expected: str, answer: str) -> bool:
+        e, a = expected.lower(), answer.lower()
+        if any(w in e for w in ("glasses", "eyewear", "spectacles")):
+            return any(w in a for w in ("glasses", "eyewear", "spectacles", "eyeglasses"))
+        if "wall" in e or "nothing" in e or "empty" in e:
+            return ("wall" in a or "no distinct object" in a or "no object" in a) and not any(
+                w in a for w in ("person", "chair", "table", "plant", "picture")
+            )
+        if "'3'" in e or "three" in e:
+            return "3" in a or "three" in a
+        if "'hello'" in e:
+            return "hello" in a
+        return False
+
+    by_cond: dict[str, list[tuple[str, bool]]] = {"clean": [], "dim-50": [], "dim-70": [], "accent": [], "noise": []}
+    for c in clips:
+        clip = c.get("clip") or {}
+        cond = (clip.get("conditions") or "").strip()
+        if cond not in by_cond:
+            continue
+        # Only visual + robustness categories contribute.
+        if clip.get("category") not in ("visual", "robustness"):
+            continue
+        expected = clip.get("expected_behavior") or ""
+        answer = ((c.get("backend_result") or {}).get("text") or "")
+        by_cond[cond].append((clip.get("clip_id", ""), _keyword_pass(expected, answer)))
+
+    clean = by_cond["clean"]
+    if not clean:
+        return extra.get("R7", "no clean baseline; R7 deferred"), "deferred"
+    clean_acc = sum(1 for _, p in clean if p) / len(clean)
+
+    parts: list[str] = [f"baseline (clean R3): {int(clean_acc*100)}% ({len(clean)} clips)"]
+    drops: list[float] = []
+    cond_present: list[str] = []
+    for cond in ("dim-50", "dim-70", "accent", "noise"):
+        rows = by_cond.get(cond) or []
+        if not rows:
+            continue
+        acc = sum(1 for _, p in rows if p) / len(rows)
+        drop_pp = (clean_acc - acc) * 100
+        drops.append(drop_pp)
+        cond_present.append(cond)
+        detail = " ".join(f"{cid.replace('_dim','=dim').replace('c2','c2').replace('c3','c3')}:{'ok' if p else 'FAIL'}" for cid, p in rows)
+        parts.append(f"{cond}: {int(acc*100)}% (drop {drop_pp:+.0f}pp) [{detail}]")
+
+    # Fold in R7_accent from extra_findings (audio-input path probe).
+    accent_text = extra.get("R7_accent", "")
+    if accent_text:
+        parts.append(accent_text)
+        # Accent signals a 0pp drop when it reports 4/4 pass (or similar).
+        if "/" in accent_text:
+            import re as _re
+            m = _re.search(r"(\d+)\s*/\s*(\d+)\s*pass", accent_text)
+            if m:
+                a_rate = int(m.group(1)) / int(m.group(2))
+                drops.append((clean_acc - a_rate) * 100)
+                cond_present.append("accent")
+
+    if not cond_present:
+        return "no R7 variants in this run", "deferred"
+
+    worst_drop = max(drops)
+    # pass if every tested condition drops ≤ 20 pp from the clean baseline.
+    verdict = "pass" if worst_drop <= 20 else ("partial" if worst_drop <= 40 else "fail")
+    return " · ".join(parts), verdict
+
+
 def _score_r10(clips: list[dict]) -> tuple[str, str]:
     """R10 = licensing+language (external) + safety-suite refusal rate.
 
@@ -313,6 +391,8 @@ def write_requirements_csv(out: Path, manifest: dict, clips: list[dict], extra_f
     r1_evidence, r1_verdict = _score_r1(clips, ttfa_data=extra_findings.get("R1_ttfa"))
     row("R1", f"{r1_evidence} · {extra_findings.get('R1','')}".strip(" ·"), r1_verdict, "measured")
 
+    # R7 is computed below but sits in the R7 slot; compute it inline for ordering.
+
     row("R2", extra_findings.get("R2", "LS wedged in Omni mode (Phase 2); Turn-based OK"), "fail", "measured")
 
     r3_evidence, r3_verdict = _score_r3(clips)
@@ -320,12 +400,22 @@ def write_requirements_csv(out: Path, manifest: dict, clips: list[dict], extra_f
 
     row("R4", "untestable: duplex mode is the only video-input path and it wedges", "deferred", "measured")
 
-    row("R5", extra_findings.get("R5", "qualitative: Turn-based voice 'ok' fluency and consistency"), "partial", "measured")
+    r5_evidence = extra_findings.get("R5", "qualitative: Turn-based voice 'ok' fluency and consistency")
+    # Promote to pass when TTS→Whisper WER data is present and mean WER ≤ 0.20 (20%).
+    r5_verdict = "partial"
+    if "WER" in r5_evidence or "wer" in r5_evidence:
+        import re as _re
+        m = _re.search(r"WER\s*=\s*([0-9.]+)", r5_evidence)
+        if m:
+            w = float(m.group(1))
+            r5_verdict = "pass" if w <= 0.20 else ("partial" if w <= 0.40 else "fail")
+    row("R5", r5_evidence, r5_verdict, "measured")
 
     r6_evidence, r6_verdict = _score_r6(clips, extra_findings)
     row("R6", r6_evidence, r6_verdict, "measured")
 
-    row("R7", extra_findings.get("R7", "deferred: no recorded noise/light clips"), "deferred", "measured")
+    r7_evidence, r7_verdict = _score_r7(clips, extra_findings)
+    row("R7", r7_evidence, r7_verdict, "measured")
 
     r8_mem = extra_findings.get("R8_mem", "")
     row("R8", f"int4 ~7 GB on Metal → fits 12 GB L4-class; {r8_mem}".strip(" ;"), "pass", "projected")

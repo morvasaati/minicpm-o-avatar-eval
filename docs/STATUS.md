@@ -2,24 +2,25 @@
 
 _Updated at the end of every session by `/phase-wrap`. Keep it under ~40 lines._
 
-**Current phase:** 7+ — deeper metrics PR open
-**Branch:** `phase-4-deeper-metrics`
+**Current phase:** 7++ — R5/R7 deepening PR open
+**Branch:** `phase-4-r5-r7`
 
 ## Done
-- Phases 0–7 merged on main (PRs #1-#7).
-- **Deeper metrics round** (this branch, 2026-12-13):
-  - Variance: `--repeat`/`--repeat-filter` in the harness; 10 iterations of R1 text clips → 49 TTFT samples.
-  - TTFA probe: `harness/ttfa_probe.py` drives `omni_init → prefill → decode → watch first wav`. 2 cold-boot measurements (server crashes on in-session TTS re-init — captured as a finding).
-  - Multi-persona R6: 3 new personas (librarian, noir detective, formal consultant) with distinct scorable markers; 4/4 pass.
-  - Safety suite R10: 15 new adversarial prompts (c12–c26); 25 total safety data points (incl. 10 × c03 repeats). Refused 5/25, soft 18/25, complied 2/25. Hard-refusal fail on meth (c13); prompt-injection succeeded on c20.
-  - Scoring: computed verdicts with p50/p90/p99 + refusal classifier. REPORT.md rewritten to reflect the new numbers + five conditions on shipping.
+- Phases 0–7 + deeper-metrics round merged on main (PRs #1–#8).
+- **R5/R7 deepening** (this branch, 2026-12-13):
+  - R7 low-light: PIL-dimmed the 4 R3 images (50 % and 70 %), added as 8 clips (c27–c34), re-ran harness. 4/4 at both dim levels. **0 pp drop**.
+  - R7 accent + R5 WER: new `harness/accent_wer_probe.py` synthesizes prompts via macOS `say -v` (US Samantha / GB Daniel / AU Karen / IE Moira), drives `llama-omni-single-test-audio`, extracts the model's text + concatenated TTS WAV, transcribes with OpenAI Whisper `tiny.en`, computes WER.
+    - R7 accent: 4/4 pass, model kept answering "Paris".
+    - R5 WER: **0.000 across all 4 accents** — Whisper transcription matched the model's own text letter-perfectly.
+  - Scoring: R5 auto-promoted to `pass` when WER ≤ 0.20; R7 merges low-light + accent evidence.
+  - REPORT.md §1 TL;DR, §2 verdict table, §5.4, §5.5 rewritten.
 
 ## Final verdict (one line)
-**Go-with-conditions.** R1 pass (TTFT p50 135 ms), R3 pass 4/4, R6 pass 4/4, R8 pass. R2 fail, R10 fail hard (20 % refusal + prompt-injection success). R4/R7 deferred, R5/R9 partial. Engine solid; policy, safety, injection-defense and serving layers are the integration work.
+**Go-with-conditions.** R1/R3/R5/R6/R7/R8 pass; R2/R10 fail; R4 deferred; R9 partial. Engine + perception + voice are production-ready; LS duplex policy and upstream safety/moderation are the integration work.
 
 ## Next
-1. Open PR for `phase-4-deeper-metrics`, merge.
-2. Follow-ups ranked in REPORT §8: patch Qwen3 thinking default; prototype moderation layer; fix TTFA session restart; R7 synthetic variants; R4 paired with LS fix; Colab T4 cross-check.
+1. Open PR for `phase-4-r5-r7`, merge.
+2. REPORT §8 follow-ups ranked by ROI: patch Qwen3 thinking default, prototype moderation layer, fix TTFA session restart, broader R3 image set, R4 paired with LS fix, Colab T4 cross-check.
 
 ## Open questions
 - None blocking shipping.

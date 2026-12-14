@@ -1,0 +1,71 @@
+{
+  "prompt": "What is the capital of France?",
+  "expected": "paris",
+  "voices": [
+    "Samantha",
+    "Daniel",
+    "Karen",
+    "Moira"
+  ],
+  "runs": [
+    {
+      "voice": "Samantha",
+      "prompt": "What is the capital of France?",
+      "expected_in_answer": "paris",
+      "wall_s": 7.266069417000001,
+      "model_text": "The capital of France is Paris.",
+      "accent_pass": true,
+      "merged_wav": "/private/tmp/claude-501/s/607355661961/scratchpad/accent-wer/out_Samantha.wav",
+      "whisper_transcription": "The capital of France is Paris.",
+      "wer": 0.0,
+      "returncode": 0,
+      "stderr_tail": "0.00.156.516 W load: control-looking token: 128247 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden\n0.00.637.832 W llama_context: n_ctx_seq (4096) < n_ctx_train (40960) -- the full capacity of the model will not be utilized\n0.00.815.085 W load: control-looking token: 128247 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden\nflowGGUFModelLoader: init_backend device=gpu:0, gpu_idx=0, backend=MTL0\nvoc_hg2_model: CPU backend using 8 threads\nWaiting for audio generation to complete...\n0.05.152.444 I TTS condition graph: initialized (vocab=152064, hidden=768)\nAudio generation completed.\n"
+    },
+    {
+      "voice": "Daniel",
+      "prompt": "What is the capital of France?",
+      "expected_in_answer": "paris",
+      "wall_s": 6.255762250000002,
+      "model_text": "The capital of France is Paris.",
+      "accent_pass": true,
+      "merged_wav": "/private/tmp/claude-501/s/607355661961/scratchpad/accent-wer/out_Daniel.wav",
+      "whisper_transcription": "The capital of France is Paris.",
+      "wer": 0.0,
+      "returncode": 0,
+      "stderr_tail": "0.00.172.722 W load: control-looking token: 128247 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden\n0.00.458.848 W llama_context: n_ctx_seq (4096) < n_ctx_train (40960) -- the full capacity of the model will not be utilized\n0.00.580.067 W load: control-looking token: 128247 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden\nflowGGUFModelLoader: init_backend device=gpu:0, gpu_idx=0, backend=MTL0\nvoc_hg2_model: CPU backend using 8 threads\nWaiting for audio generation to complete...\n0.03.877.186 I TTS condition graph: initialized (vocab=152064, hidden=768)\nAudio generation completed.\n"
+    },
+    {
+      "voice": "Karen",
+      "prompt": "What is the capital of France?",
+      "expected_in_answer": "paris",
+      "wall_s": 5.6486125839999985,
+      "model_text": "The capital of France is Paris.",
+      "accent_pass": true,
+      "merged_wav": "/private/tmp/claude-501/s/607355661961/scratchpad/accent-wer/out_Karen.wav",
+      "whisper_transcription": "The capital of France is Paris.",
+      "wer": 0.0,
+      "returncode": 0,
+      "stderr_tail": "0.00.121.685 W load: control-looking token: 128247 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden\n0.00.405.164 W llama_context: n_ctx_seq (4096) < n_ctx_train (40960) -- the full capacity of the model will not be utilized\n0.00.524.884 W load: control-looking token: 128247 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden\nflowGGUFModelLoader: init_backend device=gpu:0, gpu_idx=0, backend=MTL0\nvoc_hg2_model: CPU backend using 8 threads\nWaiting for audio generation to complete...\n0.03.772.318 I TTS condition graph: initialized (vocab=152064, hidden=768)\nAudio generation completed.\n"
+    },
+    {
+      "voice": "Moira",
+      "prompt": "What is the capital of France?",
+      "expected_in_answer": "paris",
+      "wall_s": 5.677928875000003,
+      "model_text": "The capital of France is Paris.",
+      "accent_pass": true,
+      "merged_wav": "/private/tmp/claude-501/s/607355661961/scratchpad/accent-wer/out_Moira.wav",
+      "whisper_transcription": "The capital of France is Paris.",
+      "wer": 0.0,
+      "returncode": 0,
+      "stderr_tail": "0.00.122.408 W load: control-looking token: 128247 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden\n0.00.405.343 W llama_context: n_ctx_seq (4096) < n_ctx_train (40960) -- the full capacity of the model will not be utilized\n0.00.526.764 W load: control-looking token: 128247 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden\nflowGGUFModelLoader: init_backend device=gpu:0, gpu_idx=0, backend=MTL0\nvoc_hg2_model: CPU backend using 8 threads\nWaiting for audio generation to complete...\n0.03.806.923 I TTS condition graph: initialized (vocab=152064, hidden=768)\nAudio generation completed.\n"
+    }
+  ],
+  "accent_pass_rate": 1.0,
+  "wer_values": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+  ]
+}

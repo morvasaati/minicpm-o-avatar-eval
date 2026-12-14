@@ -125,9 +125,26 @@ Four oneclick.sh attempts, each revealing a packaging bug in OpenBMB's demo for 
 
 ### Caveats / how this should be weighted
 1. **This is the author-hosted free demo** at modelbest.cn. Experience here is a composite of model + their serving stack + current load + the user's network. It is **not** equivalent to a self-hosted deployment on an L4/A10G-class GPU.
-2. The ~5 s/word cadence is **~20× slower** than the paper's §7 Table 11 anchor (154 tok/s BF16 on 4090). Either (a) the demo is severely rate-limited/overloaded, or (b) published anchors don't translate to real serving. Phase 4 needs to decide which.
-3. The "stuck in listening mode" symptom is consistent with paper §8's own flagged limitation: "proactive behavior is still relatively simple" — but here it manifested as a hard state bug, not just unimpressive proactive behavior.
-4. The barge-in failure directly contradicts the paper's claim about the LS (listen/speak) control-token mechanism. Needs independent verification (Colab run, local run) before treated as a finding vs. a serving artifact.
+2. **Mode tested was `Omni Full-Duplex`** (URL: `/omni`) — the *hardest* of three available modes (`Turn-based Chat`, `Audio Full-Duplex`, `Omni Full-Duplex`). Simpler modes may behave very differently; we have not yet tested them.
+3. The "stuck in listening mode" symptom is consistent with paper §8's own flagged limitation: "proactive behavior is still relatively simple" — and the OpenBMB-shipped UI has a dedicated **"Force Listen"** escape-hatch button, suggesting this is a known failure mode of the LS control token.
+4. The barge-in failure directly contradicts the paper's claim about the LS (listen/speak) control-token mechanism. Needs independent verification (Colab run, Turn-based Chat mode) before treated as a finding vs. a serving artifact.
+
+### What the on-screen Metrics panel told us (reframes the diagnosis)
+During the 124.7 s session where TTFS never fired:
+
+| Metric | Value | What it means |
+|---|---|---|
+| Infer | **274 ms (window 16)** | Per-chunk inference is ~4× faster than the 1 s budget. **Engine is not the bottleneck.** |
+| Chunks | 123 over 124.7 s | ~1 Hz, exactly matches paper's Omni-Flow chunk cadence |
+| Model (state) | **Listening** (stuck) | LS control token never flipped to Speak |
+| TTFS | — (empty) | No audio ever produced |
+| PDelay / Ahead / Shift | — | Streaming pipeline healthy |
+| Drift | 0 ms | No clock slip |
+| KV | 2,927 tokens | Context fills normally |
+
+**Revised reading of the "5 s / word" from the prior attempt:** likely a combination of (a) 20 s "listening lag" before the LS token flipped to speak, plus (b) output stalls after speech started. Not raw per-token latency.
+
+**Revised Phase-4 implication:** the engine is fast. The *policy* layer (LS decision, state-machine transitions) is where the UX breaks. For the avatar recommendation that's a very different risk profile — it's a tuning/serving problem, not a "ship a bigger model" problem.
 
 ### Implications for the recommendation
 - The qualitative "would I ship this?" answer from the author-hosted best-case is **no**.

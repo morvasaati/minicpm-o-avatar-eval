@@ -2,20 +2,20 @@
 
 _Updated at the end of every session by `/phase-wrap`. Keep it under ~40 lines._
 
-**Current phase:** 2 — Environment setup
-**Branch:** (next: `phase-2-env`)
+**Current phase:** 2 — Environment setup (docs ready; runs pending)
+**Branch:** `phase-2-env`
 
 ## Done
 - Repo scaffolded: structure, plan, AI workflow (3 agents, 3 skills, 2 commands, hooks). _(PR #1)_
 - Phase 0: `docs/requirements.md` filled with thresholds and rationale; assumptions set (EN, cloud, M3 Pro 18 GB); baseline = OpenAI Realtime API. Decisions D5–D8 logged. _(PR #2)_
-- Phase 1: `docs/research-notes.md` filled with sourced facts on paper (arXiv:2604.27393), model card, GitHub README, and OpenAI Realtime docs. Reference anchors (TTFT 0.58 s int4 on 4090, 11 GB int4, 1 Hz decision, EN/ZH realtime, Apache-2.0) recorded for later projection. Risks flagged: M3 Pro 18 GB sits between llama.cpp-omni's half- and full-duplex Mac mins; TTFA is unpublished; OpenAI vision is still-frame only. D9 locked spec-sheet-only baseline scope. _(PR #3)_
+- Phase 1: `docs/research-notes.md` filled with sourced facts on paper (arXiv:2604.27393), model card, GitHub README, and OpenAI Realtime docs. Reference anchors + risks captured. D9 locked spec-sheet-only baseline scope. _(PR #3)_
+- Phase 2 docs: `setup/README.md`, `setup/mac.md` (Mac simplex via oneclick.sh), `setup/colab-int4.ipynb` (T4 AWQ smoke test), `setup/env-report.md` (results template). HF token saved to `.env` (gitignored) — needs rotation (was pasted in chat). Confirmed Docker installed (not running), WebRTC_Demo spec rules out duplex on M3 Pro. _(PR TBD)_
 
 ## Next
-1. Decide whether we attempt full-duplex locally on the M3 Pro 18 GB (gray zone per the HF card) or scope local tests to half-duplex.
-2. Set up llama.cpp-omni on the M3 Pro and record first-boot specs.
-3. Decide Colab vs. Kaggle for the Nvidia path; grab an HF token.
-4. Draft the reproducible notebook/scripts and READMEs for both paths.
+1. **User action — Mac path:** rotate the HF token, then run through `setup/mac.md` and paste results into `setup/env-report.md` (sections Hardware, Software versions, Path A).
+2. **User action — Colab:** open `setup/colab-int4.ipynb` in Colab (GitHub tab → paste repo URL), set T4 runtime + `HF_TOKEN` secret, run all cells, paste results into `setup/env-report.md` Path B.
+3. **User action — online demo:** 10 minutes qualitative at https://minicpmo45.modelbest.cn → Path C.
+4. Once env-report.md has real numbers: amend PR with the measurements, or open a follow-up docs commit. Then Phase 3.
 
 ## Open questions
-- Full-duplex on M3 Pro 18 GB: works, degrades, or hard-fails? (Phase 2, first test.)
-- HF account / token for weight download — do you have one?
+- None blocking docs. Three user actions above gate Phase 3.

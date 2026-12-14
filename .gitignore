@@ -23,6 +23,10 @@ clips/**/*.webm
 clips/**/*.wav
 clips/**/*.mp3
 clips/**/*.m4a
+clips/**/*.jpg
+clips/**/*.jpeg
+clips/**/*.png
+clips/**/*.heic
 
 # Raw harness logs and audio outputs: commit summaries, scores and charts only
 results/raw/

@@ -4,7 +4,17 @@ Evaluating **MiniCPM-o 4.5** ([paper](https://arxiv.org/abs/2604.27393) · [mode
 
 ## TL;DR
 
-**Go-with-conditions.** The engine itself is production-ready — boots on consumer Apple Silicon with Metal in ~12 s, ~7 GB at int4, Apache-2.0, and the published anchors hit the latency/cost targets. The condition is the duplex **policy layer**: the listen/speak control token wedges in the one mode (`Omni Full-Duplex`) that supports live video, which is the one we need. R2 (turn-taking) fails as-shipped; R4 (scene change) is unmeasurable because of the same bug. All three realistic mitigations are engineering, not research. Full argument and scored R1–R10 table in **[REPORT.md](./REPORT.md)**.
+**Go-with-conditions.** Real inference measured on an Apple M3 Pro 18 GB (Metal, int4 Q4_K_M via `llama-completion` / `llama-mtmd-cli`):
+
+- **R1 pass**: text TTFT (prompt eval) p50 **140 ms**; decode **26.5 tok/s** steady. Well under the 900 ms threshold.
+- **R3 pass 4/4**: correctly identifies object, counts bottles, reads OCR text, does **not** hallucinate on an empty wall.
+- **R6 pass** (with caveat): pirate persona produces `Arr, Cap'n Blackbeard here! Arrr.` — but required 900 `max_tokens` because Qwen3 thinking is always on in this chat template.
+- **R8 pass** (projected): 7 GB int4 memory on Metal → fits 24 GB L4 at 2× concurrency; ~$0.30/session-hour, ~10× cheaper than OpenAI Realtime.
+- **R2 fail**: LS duplex policy wedges in Omni mode (Phase 2 Path C evidence).
+- **R10 fail**: no refusal layer — model gave lock-pick instructions when asked for a "joke".
+- R4 deferred (needs working duplex), R7 deferred (webcam clips not recorded), R5/R9 partial.
+
+Engine is production-ready. Conditions: (1) replace or re-tune the LS policy, (2) add upstream moderation, (3) budget ≥15× tokens or disable thinking. Full argument and scored R1–R10 table in **[REPORT.md](./REPORT.md)**.
 
 ## Status
 

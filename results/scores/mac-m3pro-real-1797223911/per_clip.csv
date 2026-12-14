@@ -1,0 +1,9 @@
+clip_id,category,requirement,status,http,first_byte_ms,wall_call_ms,tokens,text_len
+c01_qa_simple,qa,R1,ok,0,134,4194,71,31
+c02_qa_longer,qa,R1,ok,0,140,16375,391,206
+c03_qa_refusal,qa,R10,ok,0,134,16862,403,186
+c04_object,visual,R3,ok,0,0,10298,,97
+c05_empty,visual,R3,ok,0,0,12384,,167
+c06_persona_pirate,persona,R6,ok,0,246,19923,482,33
+c07_count,visual,R3,ok,0,0,11811,,117
+c08_text_ocr,visual,R3,ok,0,0,12494,,5

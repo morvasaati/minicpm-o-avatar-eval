@@ -70,7 +70,9 @@ def test_run_clip_populates_events_and_result():
 def test_run_clip_flags_missing_image():
     rows = load_manifest(REPO_ROOT / "clips" / "manifest.csv")
     clip = next(r for r in rows if r.image_path)
-    # The image file isn't checked in; confirm run_clip flags it rather than crashing.
+    # Force a known-missing image so we exercise the image_missing branch
+    # regardless of what's currently in clips/images/.
+    clip.image_path = "clips/images/definitely_not_a_real_file_xyz.jpg"
     out = run_clip(_FakeBackend(), clip, mode="offline", max_tokens=16, timeout=5.0)
     assert out["backend_result"]["status"] == "image_missing"
     assert any(e["event"] == "image_missing" for e in out["events"])

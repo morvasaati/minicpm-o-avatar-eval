@@ -157,14 +157,16 @@ def main(argv: Optional[list[str]] = None) -> int:
     ap = argparse.ArgumentParser(description="MiniCPM-o avatar eval harness")
     ap.add_argument("--manifest", type=Path, required=True)
     ap.add_argument("--mode", choices=["offline", "latency"], required=True)
-    ap.add_argument("--backend", choices=["llamacpp-omni", "completion"], required=True)
-    ap.add_argument("--endpoint", required=True, help="e.g. http://127.0.0.1:19060")
+    ap.add_argument("--backend", choices=["llamacpp-omni", "completion", "omni-cli"], required=True)
+    ap.add_argument("--endpoint", default="", help="http endpoint for llamacpp-omni / completion backends")
     ap.add_argument("--model-dir", default="", help="required for llamacpp-omni (sent to omni_init)")
     ap.add_argument("--output-dir", default="", help="llamacpp-omni output_dir for TTS/token2wav")
+    ap.add_argument("--model-path", default="", help="omni-cli: path to the LLM gguf")
+    ap.add_argument("--vision-mmproj", default="", help="omni-cli: path to the vision mmproj gguf")
     ap.add_argument("--run-id", required=True)
     ap.add_argument("--results-dir", type=Path, default=REPO_ROOT / "results" / "raw")
     ap.add_argument("--max-tokens", type=int, default=64)
-    ap.add_argument("--timeout", type=float, default=60.0)
+    ap.add_argument("--timeout", type=float, default=180.0)
     ap.add_argument("--language", default="en")
     ap.add_argument("--vision-backend", default="metal")
     args = ap.parse_args(argv)
@@ -184,6 +186,8 @@ def main(argv: Optional[list[str]] = None) -> int:
         "output_dir": args.output_dir,
         "language": args.language,
         "vision_backend": args.vision_backend,
+        "model_path": args.model_path,
+        "vision_mmproj": args.vision_mmproj,
     }
     t_init = time.perf_counter()
     backend.init(cfg)

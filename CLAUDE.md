@@ -20,9 +20,6 @@ Read `docs/STATUS.md` at the start of every session. Don't load other docs unles
 6. **Big outputs go to files** (logs, scores, research). Reply with a short summary and the file path.
 7. **Don't commit** model weights, raw clips (faces/voices), raw logs or `.env`.
 
-## AI workflow
-- Subagents (`.claude/agents/`): `researcher`, `scorer`, `critic`. Use them for noisy reading, parallel scoring and independent checks; do everything else in the main session.
-- Skills (`.claude/skills/`): `score-clip`, `latency-analysis`, `phase-handoff`.
-- Commands: `/phase-start N` to begin a phase, `/phase-wrap` to end a session.
-- Start each phase in plan mode and wait for the human to approve the plan.
-- Before committing anything in `REPORT.md` or `docs/`, run `critic` in `numbers` mode.
+## Workflow
+- Start each phase in plan mode and wait for human approval before writing code.
+- Before committing anything in `REPORT.md` or `docs/` with numbers, double-check each number traces to a file in `results/` or a cited external source.

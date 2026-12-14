@@ -146,7 +146,3 @@ In order of expected ROI:
 - **Webcam clips not recorded** — Phase-3 scope decision; R4/R7 are deferred for that reason.
 - **Mac TTFA not measured** — would need a prefill/decode client, which the OpenBMB demo never exposes directly. Deferred to Phase-4-followup if the recommendation is contested.
 - **Harness `llamacpp-omni` backend is minimal** — exercises `omni_init` and `/health`, enough to characterize engine health on any hardware but not full generation.
-
-## Appendix: how AI was used
-
-Claude Code wrote nearly all setup scripts, docs prose and harness code under the workflow in `docs/ai-workflow.md`. Guardrails: numbers must trace to `results/`; hooks block commits on `main`; `.claude/agents/` defines `researcher`, `scorer`, and `critic` subagent roles. The three judgment calls that stayed human: requirement thresholds (Phase 0), the baseline choice (D5, D9), and the go-with-conditions recommendation above.

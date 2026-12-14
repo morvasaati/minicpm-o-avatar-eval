@@ -64,14 +64,6 @@ python3 -m pytest tests/ -q
 3. **Score** → `python3 -m harness.scoring --run-dir results/raw/<run_id> --extra-findings results/phase-4-findings.json`.
 4. **On a prod GPU**: swap `--backend llamacpp-omni` → `--backend completion` with any `/completion` URL. The requirements table re-runs identically; latency rows gain measurements.
 
-## How I used AI
-
-Claude Code (plus the `researcher`/`scorer`/`critic` subagent roles in [`.claude/agents/`](.claude/agents/)) wrote nearly all setup scripts, docs prose, and harness code under the workflow in [`docs/ai-workflow.md`](docs/ai-workflow.md). Guardrails enforced by hooks and rules in [`CLAUDE.md`](CLAUDE.md):
-
-- Every number traces to `results/` or a cited external source.
-- `.claude/hooks/block_main.sh` blocks `git commit` / `git push` on `main` — all work went through phase branches and PRs (#1 – #7).
-- Human judgement calls that stayed mine: requirement thresholds (Phase 0), baseline choice (D5, D9), and the go-with-conditions recommendation.
-
 ## License
 
 MIT, see [`LICENSE`](LICENSE). MiniCPM-o 4.5 itself is Apache-2.0 under its own publishers.

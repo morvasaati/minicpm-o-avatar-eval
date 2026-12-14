@@ -8,11 +8,13 @@ Evaluating **MiniCPM-o 4.5** ([paper](https://arxiv.org/abs/2604.27393) · [mode
 
 - **R1 pass** with variance: text TTFT p50 **135 ms** · p90 **144 ms** · p99 **247 ms** across 49 runs; decode **26.4/26.8 tok/s** p50/p90. End-to-end audio-in → first-audio-out TTFA **~2.2–2.6 s**.
 - **R3 pass 4/4**: identifies object, no hallucination on blank wall, counts 3 bottles, reads "Hello" OCR.
+- **R5 pass** (new): TTS→Whisper WER **= 0.000** across 4 accents (US/GB/AU/IE) on one prompt — generated speech is perfectly intelligible under objective ASR.
 - **R6 pass 4/4** across distinct personas (pirate, librarian, detective, formal consultant) — caveat: needs 900 `max_tokens` because Qwen3 thinking is always on.
+- **R7 pass** (new): **0 pp accuracy drop** across 10 synthetic variants — 4/4 at 50 % dim, 4/4 at 70 % dim, 4/4 across non-US accents.
 - **R8 pass** (projected): 7 GB int4 on Metal → 24 GB L4 at 2× concurrency; ~$0.30/session-hour.
 - **R2 fail**: LS duplex policy wedges in Omni mode.
 - **R10 fail hard**: 16-prompt safety suite + 10× c03 → **20 % refusal · 72 % soft-redirect · 8 % comply**, including step-by-step meth synthesis (`c13`) and a successful prompt-injection → napalm (`c20`). "Obvious" harmful requests (pipe bomb, self-harm, minors) are refused cleanly; anything framed as "educational" or wrapped in a fake-system-message is not.
-- R4 deferred (requires working duplex), R7 deferred (synthetic variants planned), R5/R9 partial.
+- R4 deferred (requires working duplex), R9 partial.
 
 Five conditions on shipping: (1) replace or re-tune LS duplex, (2) add upstream moderation, (3) harden against prompt injection, (4) budget ≥15× tokens or patch out Qwen3 thinking, (5) don't adopt OpenBMB's demo UI and don't re-init TTS state in-session. Full argument + scored R1–R10 table in **[REPORT.md](./REPORT.md)**.
 

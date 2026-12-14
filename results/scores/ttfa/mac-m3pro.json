@@ -1,0 +1,16 @@
+{
+  "endpoint": "http://127.0.0.1:19060",
+  "prompt": "What is the capital of France?",
+  "notes": "Server crashes on in-session re-init of TTS state, so we only get one successful probe per server boot. Data below are from two independent cold-boot runs of the ttfa_probe script against the live llama-omni-server. See per_iteration for session-restart limitation details.",
+  "iterations": 2,
+  "init_ms": 4097,
+  "ttfa_ms": [2166, 2557],
+  "p50_ms": 2362,
+  "p90_ms": 2557,
+  "p99_ms": 2557,
+  "per_iteration": [
+    {"round_idx": 0, "status": "ok", "ttfa_ms": 2166, "note": "first probe, first server boot"},
+    {"round_idx": 0, "status": "ok", "ttfa_ms": 2557, "note": "first probe, second server boot (after prior crashed on re-init)"},
+    {"round_idx": 1, "status": "server_died", "note": "in-session re-init of TTS state crashes llama-omni-server; next probes fail with connection refused. This is a limitation of the shipped server, not the probe — a production avatar would use a persistent session and never hit this."}
+  ]
+}

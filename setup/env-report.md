@@ -159,6 +159,16 @@ To isolate the LS wedging from the engine itself, retested on the same demo page
 
 **Diagnosis locked.** Turn-based works at acceptable latency and correctly handles subject change. Omni Full-Duplex wedges in listen state with zero TTFS. The model + engine are fine; the breakage is the duplex policy + state machine.
 
+### Raw session recordings (local only — not committed per D4)
+Phase-2 Path-C recordings downloaded via the demo's "Download Rec" button:
+
+| File (local) | Size | Likely mode | Notes |
+|---|---|---|---|
+| `~/Downloads/session_2026-12-14T03-22-17.webm` | 26 MB | earlier attempt | Captured before the wedged session |
+| `~/Downloads/session_2026-12-14T03-25-05.webm` | 24 MB | **Omni Full-Duplex, wedged** | 124.7 s, matches screenshot evidence — TTFS never fired |
+
+These are ground-truth evidence for the "stuck in listening" finding. If Phase 4 needs hard objective numbers (actual silence duration, LS wait time, per-token-audio cadence), install `ffmpeg` and extract timings from these files — no new recording session required. Not usable as harness inputs directly (they're mixed user+model audio).
+
 ### What this means for an avatar that "sees the user"
 The avatar requirement ties us to video input, and video is **only** available in the Omni Full-Duplex mode on the hosted demo — the same mode that wedges. We can't get "sees you" without inheriting the failing LS policy on this serving stack. For a production deployment this means:
 
